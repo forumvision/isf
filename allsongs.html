@@ -26,8 +26,8 @@
     th.art, th.tit {padding-left: 0px;}
     .seAS {text-align-last: right; color:#aaa; background-color: #000; font-size: 15px; font-weight: bold; border: 0px; margin-bottom: -1px;}
     .opAS {color: black; background-color: #999; font-weight: bold;}
-	.art {width: 350px; text-align:left; padding-left: 0px;}
-	.tit {width: 400px; text-align:left; padding-left: 0px;}
+	.art {width: 350px; text-align:left;}
+	.tit {width: 400px; text-align:left;}
     .pla {text-align:left; padding-left: 0px;}
     .rat {min-width: 60px;}
 
@@ -49,7 +49,7 @@ var myRows = everything.split(uns);
 var x = myRows.length-1; 
 var y = myRows[0].split(res).length - 1;  
 
-	var allArr = [];
+  var allArr = [];
   for (var i=1; i<myRows.length-1; i++) {
     var myCells = myRows[i].split(res);
     var oneRow = [];
@@ -63,10 +63,12 @@ var y = myRows[0].split(res).length - 1;
     var theLink = '<a href="' + theUrl + '">' + myCells[1] + '</a>';
     oneRow.push(theLink); 
     oneRow.push(myCells[3]); 
-    if (myCells[5] !== "") {var forumPre = "http://www.internationalskeptics.com/forums/showthread.php?postid=";
-                   var forumMid = "#post";
-                   var theUrl = forumPre + myCells[5] + forumMid + myCells[5];
-                   var theLink = '<a href="' + theUrl + '">' + myCells[4] + '</a>';    } else {
+    if (myCells[5] !== "") {
+      var forumPre = "http://www.internationalskeptics.com/forums/showthread.php?postid=";
+      var forumMid = "#post";
+      var theUrl = forumPre + myCells[5] + forumMid + myCells[5];
+      var theLink = '<a href="' + theUrl + '">' + myCells[4] + '</a>';    
+    } else {
       var theLink = myCells[4];
     }
     oneRow.push(theLink); 
@@ -81,8 +83,6 @@ var y = myRows[0].split(res).length - 1;
     
     allArr.push(oneRow);
   }
-
-
 
   var headers = ["Artist", "Title", "Player", "Game", "Total", "Pos"];
   var classes = ["art", "tit", "pla", "gam", "tot", "pos"];
@@ -102,39 +102,6 @@ var y = myRows[0].split(res).length - 1;
   classes.push("cRater1");
   classes.push("cRater2");
 
-  var scrollableContainer = document.createElement('div');
-  scrollableContainer.id = "scrollableContainer";
-
-  var innerb = document.createElement('div');
-  innerb.id = "innerb";
-
-  var tableAll= document.createElement('table');
-  tableAll.id = "tableAll";
-
-  
-  var tableHeader = document.createElement('thead');
-  tableHeader.id = "tableHeader";
-
-  var myCells = myRows[0].split(res);
-  var tr = document.createElement('tr');
-
-  for (var j=0; j<allArr[0].length; j++) {
-    
-    var th = document.createElement('th');
-    th.className = classes[j];
-    th.appendChild(document.createTextNode(headers[j]));
-    if (j<allArr[0].length-2) {
-      th.onclick = function() {onColumnHeaderClicked(event)};
-    } else {
-      th.style.cursor = "default";
-    }
-    if (j > 5) {
-      th.oncontextmenu = function() {switchView(event); return false;}
-      th.className += " rat";
-    }
-    tr.appendChild(th);
-  }
-  
   var se = document.createElement('select');
   se.id = "seId";
   se.className = "seAS";
@@ -147,39 +114,52 @@ var y = myRows[0].split(res).length - 1;
     se.appendChild(op);
   }
   se.style.display="none";
-  document.body.appendChild(se);
- 
-  tableHeader.appendChild(tr);
-  tableAll.appendChild(tableHeader);
-  
-  
-  var tableBody = document.createElement('tbody');
-  tableBody.id="tableBody";
-  
-  for (var i=0; i<allArr.length; i++) {
-      var tr = document.createElement('tr');
-      
-      
-  
-      for (var j=0; j<allArr[0].length; j++) {
-        var td = document.createElement('td');
-        td.className = classes[j];
-        if (j > 5) {
-          td.className += " rat";
-        }
-        td.innerHTML = allArr[i][j];
-        tr.appendChild(td);
-      }
+   
 
-      tableBody.appendChild(tr);
+  var firstRow = "<tr>";
+  for (var j=0; j<allArr[0].length; j++) {
+	if (j > 5) {
+      var fClass = classes[j] + " rat";
+	} else {
+	  var fClass = classes[j];
+	}
+	firstRow += '<th' + ' class = "' + fClass + '"';
+	if (j > 5) {
+	  firstRow += ' oncontextmenu = "switchView(event); return false;"';
+	}
+    if (j<allArr[0].length-2) {
+      firstRow += ' onclick = "onColumnHeaderClicked(event)"';
+    } else {
+      firstRow += ' style="cursor: default;" ';
+    }
+    firstRow += '>' + headers[j] + '</th>';
   }
+  firstRow += "</tr>";
   
-  tableAll.appendChild(tableBody);
+  var otherRows = "";
+  var row = "";
+  for (var i=0; i<allArr.length; i++) {
+	row = "<tr>";
+	for (var j=0; j<allArr[0].length; j++) {
+		row += "<td" + " class = " + classes[j];
+		if (j > 5) {
+			row += " rat";
+		}
+		row += ">";
+		row += allArr[i][j];
+	}
 
-  innerb.appendChild(tableAll);
-  scrollableContainer.appendChild(innerb);
-  document.body.appendChild(scrollableContainer);
+	otherRows += row;
+  }
+
+  var html = "<div id = 'scrollableContainer'><div id = 'innerb'><table id = 'tableAll'><thead id = 'tableHeader'>" + firstRow + 
+		"</thead><tbody id = 'tableBody'>" + otherRows + "</tbody></table></div></div>";
+		
+  document.body.innerHTML = html;
+  document.body.appendChild(se);
   
+
+
   var styles = "";
   for (let i=6; i<classes.length; i++) {
     styles += "." + classes[i] + " {display: none;} "
@@ -3454,7 +3434,7 @@ Stevie Ray Vaughn	Empty Arms	8s-KJsBmO60	XJX	G20R12	13622725	79	4		2							3				
 RMB	No Obedience	vauF_HgoI3s	CHI	G20R12	13622725	31	14									12								0								0													0							0		0					6	0			0	0	0		0	1	4	3	0	5	
 Grant Kirkhope	Click Clock Wood (Spring)	V46DRC4dEo4	MYR	G20R12	13622725	27	16		0							7								0								0													0							0		2					0	3			0	0	0		0		0	0	3	12	
 Los Vega ft. Salma Hayek	La Bruja	67qRaBFpJIk	SWO	G20R12	13622725	68	7		10							6								3								7																				5		0					7	2			0	8	2		2	5	7	0	0	4	
-Uncredited	Mambo Number Honk	TrsvTqcMrKo	MAR	G20R12	13622725	13	19		0							1																0													0							0		0					0	1			0	0	0		3	0	0	0	0	8	
+aberrantkenosis	Mambo Number Honk	TrsvTqcMrKo	MAR	G20R12	13622725	13	19		0							1																0													0							0		0					0	1			0	0	0		3	0	0	0	0	8	
 The Butthole Surfers	Sweat Loaf	n-fE5NbilMw	ORP	G20R12	13622725	52	12		8							0								0								8													0							7		0					0	0			6	0	5		6	0		12	0	0	
 King Luan	No Vampires Remain In Romania	p1g3iZPna9Q	BEE	G20R12	13622725	25	17		0							8								0								0													0							6		0					0				8	0	0		1	0	0	2	0	0	
 Sonia Dada	(Lover) You Don't Treat Me No Good	cSDGePw2OLU	DUM	G20R12	13622725	73	5		5							2								7								0													2							10							10	5			10	0	1		0	3	0	1	10	7	
