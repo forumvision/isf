@@ -18,7 +18,11 @@
 (function () {
   var APP = 'https://script.google.com/macros/s/AKfycbzHLVGYEc_Q_pdzWn1Kx4nIp35p3jGTlDWnfFkFxlkeCGlLWa1_/exec';
 
-  var QS = location.search;   // keeps ?pass=... exactly as the player received it
+  var QS = location.search;   // keeps ?pass=... exactly as the player received it (the "#..." part of an address is never part of location.search)
+  // An address that already ends in a bare "#" (left by the menu clicks before this fix) is cleaned once, without reloading.
+  if (location.href.slice(-1) === '#') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {}
+  }
 
   // ---- google.script.run, answered by the web app over the network -------------------------
   // Same shape as Google's: .withSuccessHandler(f) .withFailureHandler(f) .withUserObject(o) .serverFunction(args...)
@@ -96,6 +100,13 @@
       document.write(html);
       document.close();
       document.title = title;
+      // The moderator page's menu items are <a href="#" onclick="toggleAreas(...)">. Inside Google's frame that "#" stayed inside the frame; here the page is the
+      // top-level page, so every click added a "#" to the address (...?pass=secret#). Only the navigation of those links is stopped: their onclick still runs.
+      // Added AFTER document.close() on purpose: document.open() removes every listener of the old document.
+      document.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+        if (a && a.getAttribute('href') === '#') { ev.preventDefault(); }
+      }, true);
     })
     .catch(function (err) {
       failed('The page could not be loaded (' + (err && err.message ? err.message : err) + ').');
